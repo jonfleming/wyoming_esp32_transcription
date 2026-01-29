@@ -19,14 +19,14 @@ async def write_event_and_log(self, event):
     print(f"Length: {len(data)} bytes")
     print("Hex:", binascii.hexlify(data).decode())
     print("Event type:", event.type)
-    
+    print("JSON:", event.to_dict())
     self._writer.write(data)  # write() is NOT async
     await self._writer.drain()  # drain() IS async
 
 AsyncTcpClient.write_event_and_log = write_event_and_log
 
 
-async def send_transcription_request(audio_path, host="192.168.0.13", port=10300):
+async def send_transcription_request(audio_path, host="192.168.0.108", port=3003):
     client = AsyncTcpClient(host, port)
 
     async with client:

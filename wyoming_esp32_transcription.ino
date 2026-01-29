@@ -116,7 +116,7 @@ void sendAudioForTranscription(const char* audioPath) {
 void sendTranscribeMessage() {
   Serial.println("Sending Transcribe message...");
   
-  String payload = "{\"type\":\"transcribe\",\"data\":{\"language\":\"en\"}}";
+  String payload = "{\"type\":\"transcribe\",\"data\":{\"\"}}";
   sendWyomingMessage(payload);
 }
 
