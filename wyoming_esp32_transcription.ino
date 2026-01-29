@@ -191,19 +191,35 @@ void sendAudioStopMessage() {
 void sendWyomingMessage(const String& payload) {
   // Wyoming protocol: length prefix (4 bytes, little-endian) + JSON payload + newline
   uint32_t length = payload.length() + 1; // +1 for newline
-  
-  // Send length prefix (little-endian)
-  client.write((uint8_t)(length & 0xFF));
-  client.write((uint8_t)((length >> 8) & 0xFF));
-  client.write((uint8_t)((length >> 16) & 0xFF));
-  client.write((uint8_t)((length >> 24) & 0xFF));
-  
-  // Send payload
-  client.print(payload);
-  client.print("\n");
-  
-  // Ensure data is sent
-  client.flush();
+
+  // Prepare buffer for all bytes to send
+  uint8_t* buf = new uint8_t[4 + length];
+  buf[0] = (uint8_t)(length & 0xFF);
+  buf[1] = (uint8_t)((length >> 8) & 0xFF);
+  buf[2] = (uint8_t)((length >> 16) & 0xFF);
+  buf[3] = (uint8_t)((length >> 24) & 0xFF);
+  // Copy payload
+  for (uint32_t i = 0; i < payload.length(); i++) {
+    buf[4 + i] = payload[i];
+  }
+  buf[4 + payload.length()] = '\n';
+
+  // Debug print: show all bytes as hex
+  Serial.println("\n--- Arduino TX raw bytes ---");
+  for (uint32_t i = 0; i < 4 + length; i++) {
+    if (i > 0 && i % 16 == 0) Serial.println();
+    if (buf[i] < 16) Serial.print("0");
+    Serial.print(buf[i], HEX);
+    Serial.print(" ");
+  }
+  Serial.println();
+  Serial.print("JSON: ");
+  Serial.println(payload);
+
+  // Send all bytes
+  client.write(buf, 4 + length);
+
+  delete[] buf;
 }
 
 void waitForTranscript() {
